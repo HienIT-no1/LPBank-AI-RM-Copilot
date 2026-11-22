@@ -10,6 +10,7 @@ from backend.app.modules.copilot.tools.customer_tools import get_customer_profil
 from backend.app.modules.copilot.tools.spending_tools import analyze_customer_spending_tool, get_customer_insights_tool
 from backend.app.modules.copilot.tools.recommendation_tools import get_recommendations_tool
 from backend.app.modules.copilot.schemas import ToolExecutionTrace, ChatMessage, CopilotChatResponse
+from backend.app.modules.copilot.intent_router import intent_router, UserIntent
 
 SYSTEM_PROMPT = """Bạn là LPBank RM Copilot — Trợ lý AI cao cấp chuyên hỗ trợ Cán bộ Quản lý Quan hệ Khách hàng (Relationship Manager - RM) Ngân hàng LPBank.
 
@@ -70,11 +71,16 @@ class RMCopilotAgent:
             arguments={"customer_id": customer_id}
         ))
 
+        # 2. Semantic Intent Classification
+        detected_intent, intent_confidence = intent_router.classify_intent(user_message)
+
         context_data = {
             "customer": cust_profile,
             "spending_analysis": spending_summary,
             "insights": insights,
-            "offers": recs.get("offers", [])
+            "offers": recs.get("offers", []),
+            "detected_intent": detected_intent.value,
+            "intent_confidence": round(intent_confidence, 3)
         }
 
         # Format message history

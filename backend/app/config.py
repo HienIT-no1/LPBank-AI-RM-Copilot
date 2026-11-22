@@ -15,7 +15,7 @@ class Settings(BaseSettings):
 
     # AI / LLM
     GEMINI_API_KEY: Optional[str] = None
-    GEMINI_MODEL: str = "gemini-2.5-flash"
+    GEMINI_MODEL: str = "gemini-3.5-flash"
 
     # Server
     BACKEND_HOST: str = "0.0.0.0"
