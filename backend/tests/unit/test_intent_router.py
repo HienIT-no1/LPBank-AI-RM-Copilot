@@ -56,3 +56,4 @@ def test_intent_router_churn_risk():
 def test_intent_router_greeting_fallback():
     intent, score = intent_router.classify_intent("Xin chào bạn")
     assert intent == UserIntent.GENERAL_GREETING
+
