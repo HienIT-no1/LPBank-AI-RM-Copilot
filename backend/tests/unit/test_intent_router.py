@@ -57,3 +57,23 @@ def test_intent_router_greeting_fallback():
     intent, score = intent_router.classify_intent("Xin chào bạn")
     assert intent == UserIntent.GENERAL_GREETING
 
+
+def test_intent_router_new_rm_workflows():
+    outreach_intent, s1 = intent_router.classify_intent("Soạn giúp tôi tin nhắn Zalo và kịch bản gọi điện cho khách này")
+    assert outreach_intent == UserIntent.OUTREACH_SCRIPT
+    assert s1 > 0.3
+
+    objection_intent, s2 = intent_router.classify_intent("Nếu khách hàng chê phí thường niên cao thì xử lý từ chối thế nào?")
+    assert objection_intent == UserIntent.OBJECTION_HANDLING
+    assert s2 > 0.3
+
+    portfolio_intent, s3 = intent_router.classify_intent("Trong danh mục khách hàng nào chi tiêu cao nhất?")
+    assert portfolio_intent == UserIntent.PORTFOLIO_QUERY
+    assert s3 > 0.3
+
+
+def test_intent_router_unaccented_vietnamese():
+    intent, score = intent_router.classify_intent("khach hang nay chu yeu su dung cai gi")
+    assert intent == UserIntent.USAGE_AND_SPENDING
+    assert score > 0.25
+

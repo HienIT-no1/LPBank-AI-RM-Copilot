@@ -43,15 +43,27 @@ AI behavioral summary, lifestyle tags, and active customer signals.
 ## 4. Recommendations API
 
 ### `GET /recommendations/{customer_id}`
-Ranked Next Best Offers with score, reason, and sales talking points.
+Ranked Next Best Offers with score, reason, estimated annual benefit, and sales talking points.
 - **Response 200:** `CustomerRecommendationResponse`
+
+### `POST /recommendations/{customer_id}/consultations`
+Create an RM consultation schedule or outreach feedback log entry.
+- **Request Body:** `ConsultationCreateRequest`
+- **Response 200:** `ConsultationLogItem`
+
+### `GET /recommendations/{customer_id}/consultations`
+Retrieve logged RM consultation history for a customer.
+- **Response 200:** `List[ConsultationLogItem]`
 
 ---
 
 ## 5. Copilot Chat API
 
+### `GET /copilot/status`
+Returns backend Gemini API configuration status and active model name.
+
 ### `POST /copilot/chat`
-Conversational endpoint with dynamic tool execution.
+Conversational endpoint with semantic intent routing and dynamic tool execution.
 - **Request Body:**
   ```json
   {
@@ -71,7 +83,10 @@ Conversational endpoint with dynamic tool execution.
         "tool_name": "get_customer_profile",
         "arguments": {"customer_id": "CIF2026000001"}
       }
-    ]
+    ],
+    "engine_used": "gemini:gemini-3.5-flash",
+    "detected_intent": "REASONING",
+    "intent_confidence": 0.91
   }
   ```
 

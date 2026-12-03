@@ -7,24 +7,22 @@ from sqlalchemy.orm import Session
 
 from backend.app.infrastructure.llm.gemini_client import gemini_client
 from backend.app.modules.copilot.tools.customer_tools import get_customer_profile_tool
-from backend.app.modules.copilot.tools.spending_tools import analyze_customer_spending_tool, get_customer_insights_tool
+from backend.app.modules.copilot.tools.spending_tools import (
+    analyze_customer_spending_tool,
+    get_customer_insights_tool,
+    get_portfolio_highlights_tool,
+)
 from backend.app.modules.copilot.tools.recommendation_tools import get_recommendations_tool
 from backend.app.modules.copilot.schemas import ToolExecutionTrace, ChatMessage, CopilotChatResponse
 from backend.app.modules.copilot.intent_router import intent_router, UserIntent
 
-SYSTEM_PROMPT = """Bạn là LPBank RM Copilot — Trợ lý AI cao cấp chuyên hỗ trợ Cán bộ Quản lý Quan hệ Khách hàng (Relationship Manager - RM) Ngân hàng LPBank.
+SYSTEM_PROMPT = """Bạn là LPBank RM Copilot — Trợ lý AI hỗ trợ Cán bộ Quản lý Quan hệ Khách hàng (RM) Ngân hàng LPBank.
 
-MỤC TIÊU:
-1. Phân tích lịch sử chi tiêu, lối sống và hành vi tài chính của khách hàng.
-2. Xác định các cơ hội Upsell, Cross-sell và đề xuất Next Best Offer (NBO) phù hợp.
-3. Giải thích rõ ràng TẠI SAO đề xuất sản phẩm/chiến dịch đó (dựa trên bằng chứng số liệu giao dịch cụ thể).
-4. Cung cấp kịch bản tư vấn và phương án tiếp cận khách hàng thực tế cho RM.
-
-NGUYÊN TẮC BẮT BUỘC:
-- DỮ LIỆU ĐỘC LẬP: Chỉ sử dụng số liệu tài chính được cung cấp trong phần VERIFIED BANKING DATA CONTEXT. Tuyệt đối không tự bịa số liệu chi tiêu.
-- KHÔNG TỰ NGHĨ SẢN PHẨM: Chỉ gợi ý các sản phẩm, chiến dịch có trong danh mục của LPBank (ví dụ: Thẻ tín dụng Cashback, Tiết kiệm Online, Vay tiêu dùng, Gói QR Merchant).
-- TÔN TRỌNG ĐIỀU KIỆN ĐỦ: Không đề xuất mở thẻ mới nếu khách hàng đã có thẻ tín dụng hoạt động, trừ khi là nâng hạng thẻ.
-- PHONG CÁCH: Chuyên nghiệp, lịch sự, chuẩn mực ngân hàng bán lẻ, gạch đầu dòng rõ ràng, dễ nắm bắt cho RM.
+NGUYÊN TẮC CỐT LÕI (BẮT BUỘC TUÂN THỦ):
+1. HỎI GÌ ĐÁP NẤY — ĐÚNG TRỌNG TÂM: Chỉ trả lời ĐÚNG nội dung câu hỏi của RM, ngắn gọn, súc tích và đi thẳng vào vấn đề.
+2. KHÔNG LAN MAN / LẠC ĐỀ: Tuyệt đối KHÔNG tự ý chèn thêm đề xuất sản phẩm (NBO), chiến lược cross-sell, nhắc thu hồi nợ hay kịch bản bán hàng khi RM không hỏi về chúng.
+3. DỮ LIỆU XÁC THỰC: Chỉ sử dụng số liệu trong VERIFIED BANKING DATA CONTEXT. Tuyệt đối không tự bịa số liệu hoặc sản phẩm ngoài danh mục LPBank.
+4. PHONG CÁCH: Chuyên nghiệp, rõ ràng bằng gạch đầu dòng ngắn gọn, dễ đọc nhanh cho RM.
 """
 
 
@@ -83,6 +81,15 @@ class RMCopilotAgent:
             "intent_confidence": round(intent_confidence, 3)
         }
 
+        # Execute portfolio benchmark tool when RM asks portfolio-level / comparative questions
+        if detected_intent == UserIntent.PORTFOLIO_QUERY:
+            portfolio_highlights = get_portfolio_highlights_tool(self.db)
+            tools_executed.append(ToolExecutionTrace(
+                tool_name="get_portfolio_highlights",
+                arguments={"scope": "all_portfolio"}
+            ))
+            context_data["portfolio_highlights"] = portfolio_highlights
+
         # Format message history
         messages_payload = [
             {"role": m.role, "content": m.content}
@@ -91,7 +98,7 @@ class RMCopilotAgent:
         messages_payload.append({"role": "user", "content": user_message})
 
         # Generate response using Gemini Client (or deterministic expert fallback)
-        reply = gemini_client.generate_chat_response(
+        reply, engine_used = gemini_client.generate_chat_response_with_meta(
             messages=messages_payload,
             system_instruction=SYSTEM_PROMPT,
             context_data=context_data
@@ -100,6 +107,9 @@ class RMCopilotAgent:
         return CopilotChatResponse(
             customer_id=customer_id,
             reply=reply,
-            tools_executed=tools_executed
+            tools_executed=tools_executed,
+            engine_used=engine_used,
+            detected_intent=detected_intent.value,
+            intent_confidence=round(intent_confidence, 3),
         )
 

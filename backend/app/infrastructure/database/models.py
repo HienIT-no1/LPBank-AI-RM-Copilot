@@ -208,3 +208,18 @@ class NextBestOffer(Base):
     nbo_score = Column(Float)
     nbo_reason = Column(Text)
     action_channel = Column(String(50))
+
+
+class RmConsultationLog(Base):
+    __tablename__ = "rm_consultation_log"
+
+    log_id = Column(String(50), primary_key=True, index=True)
+    customer_id = Column(String(50), index=True, nullable=False)
+    offer_id = Column(String(50))
+    product_code = Column(String(50))
+    product_name = Column(String(100))
+    channel = Column(String(50), default="RM_CALL")
+    scheduled_date = Column(String(30))
+    status = Column(String(30), default="SCHEDULED")  # SCHEDULED, CONTACTED, CONVERTED, DECLINED
+    notes = Column(Text)
+    created_at = Column(String(30))

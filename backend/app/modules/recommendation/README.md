@@ -7,8 +7,9 @@ Determines and ranks Next Best Offers (NBOs), eligible card upgrades, loans, and
 - Product matching via `product_matching_rule` catalog.
 - Campaign matching via `campaign_matching_rule` catalog.
 - Verification of product holding eligibility (e.g. no duplicate active card acquisition).
-- Score calculation and ranking of offers.
+- Score calculation and ranking of offers, plus deterministic annual benefit estimation (`estimated_annual_benefit`).
 - Generation of actionable talking points for RM sales calls.
+- Persist and retrieve RM consultation/outreach logs (`create_consultation`, `list_consultations`).
 
 ## 3. What the module must NOT do
 - MUST NOT allow an LLM to invent non-existent products, campaigns, or eligibility rules.

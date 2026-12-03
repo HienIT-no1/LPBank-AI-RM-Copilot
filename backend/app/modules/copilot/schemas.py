@@ -27,4 +27,7 @@ class CopilotChatResponse(BaseModel):
     customer_id: str
     reply: str
     tools_executed: List[ToolExecutionTrace] = []
+    engine_used: str = "fallback"
+    detected_intent: Optional[str] = None
+    intent_confidence: Optional[float] = None
 

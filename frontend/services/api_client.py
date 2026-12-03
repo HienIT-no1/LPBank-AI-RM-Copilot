@@ -67,6 +67,37 @@ class APIClient:
             print(f"Error fetching recommendations: {e}")
             return None
 
+    def create_consultation(self, customer_id: str, payload: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        try:
+            res = requests.post(
+                f"{self.base_url}/recommendations/{customer_id}/consultations",
+                json=payload,
+                timeout=10,
+            )
+            res.raise_for_status()
+            return res.json()
+        except Exception as e:
+            print(f"Error creating consultation log: {e}")
+            return None
+
+    def get_consultations(self, customer_id: str) -> List[Dict[str, Any]]:
+        try:
+            res = requests.get(f"{self.base_url}/recommendations/{customer_id}/consultations", timeout=10)
+            res.raise_for_status()
+            return res.json()
+        except Exception as e:
+            print(f"Error fetching consultations: {e}")
+            return []
+
+    def get_copilot_status(self) -> Optional[Dict[str, Any]]:
+        try:
+            res = requests.get(f"{self.base_url}/copilot/status", timeout=5)
+            res.raise_for_status()
+            return res.json()
+        except Exception as e:
+            print(f"Error fetching copilot status: {e}")
+            return None
+
     def get_transactions(self, customer_id: str, limit: int = 100) -> List[Dict[str, Any]]:
         try:
             res = requests.get(f"{self.base_url}/transactions/{customer_id}", params={"limit": limit}, timeout=10)

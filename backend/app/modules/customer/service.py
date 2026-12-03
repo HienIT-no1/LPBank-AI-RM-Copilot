@@ -18,6 +18,7 @@ class CustomerService:
             raise CustomerNotFoundException(customer_id)
         
         counts = self.repo.get_holding_counts(customer_id)
+        snapshot = self.repo.get_activity_snapshot(customer_id)
         return CustomerDetailResponse(
             customer_id=cust.customer_id,
             cif_no=cust.cif_no,
@@ -33,6 +34,12 @@ class CustomerService:
             accounts_count=counts["accounts_count"],
             cards_count=counts["cards_count"],
             loans_count=counts["loans_count"],
+            avg_balance_90d=snapshot["avg_balance_90d"],
+            salary_income_180d=snapshot["salary_income_180d"],
+            app_login_count_mtd=snapshot["app_login_count_mtd"],
+            bill_payment_count_mtd=snapshot["bill_payment_count_mtd"],
+            online_transfer_count_mtd=snapshot["online_transfer_count_mtd"],
+            held_products=snapshot["held_products"],
         )
 
     def list_customers(self, limit: int = 50, segment: Optional[str] = None) -> List[CustomerListItem]:

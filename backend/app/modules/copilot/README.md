@@ -5,7 +5,8 @@ Powers the conversational AI Relationship Manager (RM) Copilot using Google Gemi
 
 ## 2. Responsibilities
 - Understand RM conversational queries in Vietnamese.
-- Dynamically execute real banking tools (`get_customer_profile`, `analyze_customer_spending`, `get_customer_insights`, `get_recommendations`).
+- Dynamically execute real banking tools (`get_customer_profile`, `analyze_customer_spending`, `get_customer_insights`, `get_recommendations`, and `get_portfolio_highlights` for portfolio comparisons).
+- Classify RM intent via `IntentRouter` (TF-IDF + Cosine Similarity) across 9 banking intents (`USAGE_AND_SPENDING`, `RECOMMENDATION_NBO`, `REASONING`, `CHURN_RISK`, `CUSTOMER_PROFILE`, `OUTREACH_SCRIPT`, `OBJECTION_HANDLING`, `PORTFOLIO_QUERY`, `GENERAL_GREETING`).
 - Ground AI answers in deterministic banking data context.
 - Support runtime API key configuration or graceful fallback to the built-in deterministic reasoning engine.
 

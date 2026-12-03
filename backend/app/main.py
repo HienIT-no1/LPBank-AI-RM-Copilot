@@ -5,6 +5,13 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from backend.app.config import settings
 from backend.app.api.router import api_v1_router
+from backend.app.infrastructure.database.session import engine
+from backend.app.infrastructure.database.models import RmConsultationLog
+
+try:
+    RmConsultationLog.__table__.create(bind=engine, checkfirst=True)
+except Exception:
+    pass
 
 app = FastAPI(
     title=settings.APP_NAME,
